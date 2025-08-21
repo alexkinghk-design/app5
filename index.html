@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工地安全及香港相關法例練習題</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; }
+        .timer { font-weight: bold; color: red; }
+        .result-item { margin-bottom: 20px; border-bottom: 1px solid #ccc; padding-bottom: 10px; }
+        .correct { color: green; }
+        .incorrect { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">工地安全及香港相關法例練習題</h1>
+        <div id="quiz-container">
+            <p id="question" class="lead"></p>
+            <div id="options" class="list-group"></div>
+            <p class="mt-3">剩餘時間: <span id="timer" class="timer">30</span> 秒</p>
+            <button id="next-btn" class="btn btn-primary mt-3" disabled>下一題</button>
+        </div>
+        <div id="results" class="d-none">
+            <h2>測驗結果</h2>
+            <p>總分: <span id="score"></span> / 100</p>
+            <div id="answers"></div>
+            <button id="restart-btn" class="btn btn-secondary mt-3">重新開始</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "根據《職業安全及健康條例》，僱主的責任包括？",
+                options: ["A. 提供安全的作業裝置", "B. 維持安全的工作系統", "C. 提供必要的訓練和資訊", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "在香港，工地安全的首要法例是？",
+                options: ["A. 《職業安全及健康條例》", "B. 《道路交通條例》", "C. 《環境保護條例》", "D. 《公司條例》"],
+                correct: "A"
+            },
+            {
+                question: "工地負責人須確保工作地點有充足的什麼，以確保安全？",
+                options: ["A. 照明", "B. 通風", "C. 水源", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "高處工作的安全規定主要來自哪條法例？",
+                options: ["A. 《工廠及工業經營條例》", "B. 《職業安全及健康條例》", "C. 《建築地盤(安全)規例》", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "僱員在工地上的責任是？",
+                options: ["A. 與僱主合作確保安全", "B. 使用提供的安全設備", "C. 報告危險情況", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "香港工地常見事故原因包括？",
+                options: ["A. 被移動物件碰撞", "B. 滑倒或絆倒", "C. 高處墜落", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "安全主任的資格要求來自哪條規例？",
+                options: ["A. 《工廠及工業經營(安全主任及安全督導員)規例》", "B. 《職業安全及健康規例》", "C. 《建築地盤(安全)規例》", "D. 《勞工法例》"],
+                correct: "A"
+            },
+            {
+                question: "工地須提供什麼以防止高處墜落？",
+                options: ["A. 安全帶", "B. 護欄", "C. 安全網", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "吊運設備如吊車須定期檢查，這規定於？",
+                options: ["A. 《建築地盤(安全)規例》", "B. 《職業安全及健康條例》", "C. 《工廠及工業經營條例》", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "工地照明要求規定於？",
+                options: ["A. 《職業安全及健康規例》", "B. 《建築地盤(安全)規例》", "C. 《電氣安全條例》", "D. 《消防條例》"],
+                correct: "A"
+            },
+            {
+                question: "僱主須為僱員提供什麼保護裝備？",
+                options: ["A. 安全帽", "B. 安全鞋", "C. 護目鏡", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "事故報告須向哪機構提交？",
+                options: ["A. 勞工處", "B. 警務處", "C. 醫院", "D. 保險公司"],
+                correct: "A"
+            },
+            {
+                question: "竹棚安全的設計指引來自？",
+                options: ["A. 建築署", "B. 勞工處", "C. 《建築地盤(安全)規例》", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "噪音控制在工地上的法例是？",
+                options: ["A. 《噪音管制條例》", "B. 《職業安全及健康條例》", "C. 兩者皆有", "D. 無相關法例"],
+                correct: "C"
+            },
+            {
+                question: "化學品處理的安全要求包括？",
+                options: ["A. 標籤", "B. 儲存", "C. 訓練", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "安全督導員的最低經驗要求是？",
+                options: ["A. 1年", "B. 2年", "C. 無要求", "D. 5年"],
+                correct: "A" // 基於 Cap 59Z
+            },
+            {
+                question: "工地安全手冊的目的是？",
+                options: ["A. 提供指引", "B. 培訓員工", "C. 防止事故", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "電氣安全在工地上的規定包括？",
+                options: ["A. 使用合格電工", "B. 定期檢查", "C. 接地", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "吊籃安全的法例是？",
+                options: ["A. 《建築地盤(安全)規例》", "B. 《升降機及自動梯(安全)條例》", "C. 兩者", "D. 無"],
+                correct: "A"
+            },
+            {
+                question: "工地入口須有什麼？",
+                options: ["A. 安全標誌", "B. 訪客登記", "C. 安全帽要求", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "防火措施在工地包括？",
+                options: ["A. 滅火器", "B. 逃生路線", "C. 訓練", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "職業安全及健康局的目的是？",
+                options: ["A. 促進安全工作環境", "B. 徵收費用", "C. 提供培訓", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "挖掘工作的安全要求？",
+                options: ["A. 支撐牆壁", "B. 檢查氣體", "C. 照明", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "梯子使用的安全規則？",
+                options: ["A. 固定頂部", "B. 正確角度", "C. 檢查損壞", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "手動工具的安全使用包括？",
+                options: ["A. 正確選擇", "B. 維護", "C. 訓練", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "工地車輛安全的規定？",
+                options: ["A. 合格司機", "B. 信號員", "C. 倒車警報", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "輻射安全在工地？",
+                options: ["A. 適用於特定工地", "B. 保護裝備", "C. 監測", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "安全會議的頻率？",
+                options: ["A. 每日", "B. 每週", "C. 視需要", "D. 無要求"],
+                correct: "C"
+            },
+            {
+                question: "風險評估的責任人是？",
+                options: ["A. 僱主", "B. 安全主任", "C. 僱員", "D. 以上皆是"],
+                correct: "A"
+            },
+            {
+                question: "急救設施的要求？",
+                options: ["A. 急救箱", "B. 訓練人員", "C. 記錄", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "工地清潔的重要性？",
+                options: ["A. 防止滑倒", "B. 維持衛生", "C. 提升士氣", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "個人防護裝備的維護責任？",
+                options: ["A. 僱主提供", "B. 僱員使用", "C. 定期檢查", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "吊重物的安全距離？",
+                options: ["A. 遠離", "B. 戴帽", "C. 聽從信號", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "焊接安全的規定？",
+                options: ["A. 通風", "B. 護目", "C. 防火", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "壓縮空氣工具的安全？",
+                options: ["A. 壓力檢查", "B. 軟管固定", "C. 訓練", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "工地標誌的要求？",
+                options: ["A. 清晰", "B. 標準顏色", "C. 多語言", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "兒童進入工地的規定？",
+                options: ["A. 禁止", "B. 需監督", "C. 無規定", "D. 允許"],
+                correct: "A"
+            },
+            {
+                question: "酒精和藥物政策？",
+                options: ["A. 禁止", "B. 測試", "C. 教育", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "天氣惡劣時的工地安全？",
+                options: ["A. 停止高處工作", "B. 檢查設備", "C. 疏散", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "安全訓練的內容包括？",
+                options: ["A. 法例", "B. 風險", "C. 程序", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "工傷賠償的法例？",
+                options: ["A. 《僱員補償條例》", "B. 《職業安全及健康條例》", "C. 兩者", "D. 無"],
+                correct: "A"
+            },
+            {
+                question: "安全審核的目的是？",
+                options: ["A. 識別問題", "B. 改進", "C. 記錄", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "移動式塔架的安全？",
+                options: ["A. 穩定", "B. 鎖輪", "C. 高度限制", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "激光設備的安全？",
+                options: ["A. 護目", "B. 警告", "C. 訓練", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "工地圍欄的要求？",
+                options: ["A. 堅固", "B. 高度足夠", "C. 標誌", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "生物危害在工地？",
+                options: ["A. 罕見", "B. 需防護", "C. 報告", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "安全政策的文件化？",
+                options: ["A. 必須", "B. 可選", "C. 無需", "D. 視規模"],
+                correct: "A"
+            },
+            {
+                question: "工地照明不足的罰則？",
+                options: ["A. 罰款", "B. 監禁", "C. 停工", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "安全委員會的角色？",
+                options: ["A. 討論問題", "B. 建議改進", "C. 監察", "D. 以上皆是"],
+                correct: "D"
+            },
+            {
+                question: "拆卸工作的安全？",
+                options: ["A. 計劃", "B. 防護", "C. 清除廢物", "D. 以上皆是"],
+                correct: "D"
+            }
+        ];
+
+        let selectedQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+        let timerInterval;
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function startQuiz() {
+            selectedQuestions = shuffle(questions).slice(0, 20);
+            selectedQuestions.forEach(q => {
+                const shuffledOptions = shuffle(q.options.slice());
+                const correctIndex = shuffledOptions.findIndex(opt => opt.startsWith(q.correct + '.'));
+                q.shuffledOptions = shuffledOptions;
+                q.shuffledCorrect = String.fromCharCode(65 + correctIndex); // A, B, C, D
+            });
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            clearInterval(timerInterval);
+            const q = selectedQuestions[currentQuestionIndex];
+            document.getElementById('question').textContent = `${currentQuestionIndex + 1}. ${q.question}`;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            q.shuffledOptions.forEach((opt, index) => {
+                const label = document.createElement('label');
+                label.className = 'list-group-item list-group-item-action';
+                label.innerHTML = `<input type="radio" name="answer" value="${String.fromCharCode(65 + index)}"> ${opt}`;
+                optionsDiv.appendChild(label);
+            });
+            document.getElementById('next-btn').disabled = true;
+            startTimer();
+        }
+
+        function startTimer() {
+            let timeLeft = 30;
+            document.getElementById('timer').textContent = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        document.getElementById('options').addEventListener('change', () => {
+            document.getElementById('next-btn').disabled = false;
+        });
+
+        document.getElementById('next-btn').addEventListener('click', nextQuestion);
+
+        function nextQuestion() {
+            const selected = document.querySelector('input[name="answer"]:checked');
+            const answer = selected ? selected.value : null;
+            userAnswers.push(answer);
+            if (answer === selectedQuestions[currentQuestionIndex].shuffledCorrect) {
+                score += 5;
+            }
+            currentQuestionIndex++;
+            if (currentQuestionIndex < selectedQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('d-none');
+            document.getElementById('results').classList.remove('d-none');
+            document.getElementById('score').textContent = score;
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+            selectedQuestions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.innerHTML = `<p><strong>題目 ${index + 1}: ${q.question}</strong></p>
+                                 <p>您的答案: ${userAnswers[index] ? q.shuffledOptions[String.charCodeAt(userAnswers[index], 0) - 65] : '無答案'}</p>
+                                 <p class="correct">正確答案: ${q.shuffledOptions[String.charCodeAt(q.shuffledCorrect, 0) - 65]}</p>`;
+                if (userAnswers[index] === q.shuffledCorrect) {
+                    div.innerHTML += '<p class="correct">正確！</p>';
+                } else {
+                    div.innerHTML += '<p class="incorrect">錯誤！</p>';
+                }
+                answersDiv.appendChild(div);
+            });
+        }
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            document.getElementById('results').classList.add('d-none');
+            document.getElementById('quiz-container').classList.remove('d-none');
+            startQuiz();
+        });
+
+        startQuiz();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
